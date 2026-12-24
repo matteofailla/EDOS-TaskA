@@ -125,9 +125,23 @@ Questo comando valuta **Dummy, TF-IDF e Word2Vec + MLP** e salva i risultati in 
 - Criterio di selezione: miglior **Macro F1 dev** (`0,8014525729761068`, epoca 2)
 - Mappatura etichette: `0 = not sexist`, `1 = sexist`
 
-Il fine-tuning è stato eseguito su **Google Colab (GPU Tesla T4)**. Il checkpoint finale (`model.safetensors`, circa 255 MB) è conservato esternamente al repository. La valutazione finale è stata eseguita caricando tale checkpoint, senza ulteriore addestramento, e applicandolo ai 4.000 esempi del test ufficiale. I risultati prodotti sono `metrics_test.json` e `predictions_test.csv`.
+Il fine-tuning completo di DistilBERT è stato eseguito con il seguente comando, dalla directory principale del progetto:
 
-**Limite attuale della riproduzione:** il checkpoint non è scaricabile direttamente da questo repository e la procedura Colab per inferenza finale non è ancora inclusa come script autonomo. Il codice di training è disponibile in `scripts/train_distilbert.py`; per rifare la valutazione occorre prima ripristinare il checkpoint nella struttura attesa oppure eseguire nuovamente il training nell'ambiente indicato.
+```bash
+python scripts/train_distilbert.py --epochs 2 --batch-size 8 --max-length 128 --lr 2e-5
+```
+
+L'esperimento è stato eseguito su **Google Colab (GPU Tesla T4)**. Il checkpoint finale (`model.safetensors`, circa 255 MB) è conservato esternamente al repository. La valutazione finale è stata eseguita caricando tale checkpoint, senza ulteriore addestramento, e applicandolo ai 4.000 esempi del test ufficiale. I risultati prodotti sono `metrics_test.json` e `predictions_test.csv`.
+
+Il repository include anche una modalità di inferenza per DistilBERT in `scripts/evaluate_test.py`. Su Colab, dopo aver montato Google Drive, scaricato il dataset e posizionato lo script nel progetto, il comando è:
+
+```bash
+python scripts/evaluate_test.py --model distilbert --checkpoint /content/drive/MyDrive/EDOS-TaskA/backup/distilbert/best_model --batch-size 16 --max-length 128
+```
+
+L'inferenza restituisce accuracy, Macro F1, classification report e matrice di confusione, e salva le predizioni in `outputs/test_distilbert/`. **Nota di riproducibilità:** questa modalità dello script è disponibile nel repository, ma la sua esecuzione su Colab non è stata verificata separatamente; le metriche finali riportate sopra sono state ottenute con una procedura equivalente in una cella Colab, caricando lo stesso checkpoint.
+
+**Limite attuale della riproduzione:** il checkpoint non è scaricabile direttamente da questo repository. Per rieseguire la valutazione occorre avere accesso al checkpoint salvato esternamente oppure riprodurre il fine-tuning con le impostazioni sopra riportate.
 
 ## File generati e versionamento
 
